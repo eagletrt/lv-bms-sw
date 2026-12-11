@@ -21,6 +21,7 @@
 #ifndef __ADC_H__
 #define __ADC_H__
 
+#include "sensing.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -93,149 +94,27 @@ void MX_ADC1_Init(void);
 /*!
  * \brief            Start a single ADC scan of every enabled channel via DMA.
  *
- * \details          Initial kick and tests only; the app uses adc_routine(), which drives scan and multiplexer together.
  */
-void adc_start_read(void);
+enum SensingReturnCode adc_start_scan(void);
 
 /*!
- * \brief            Get the last converted voltages, indexed by enum AdcRead.
+ * \brief            Start a single ADC scan of every enabled channel via DMA.
  *
- * \returns          A pointer to the internal array of #ADC_READ_COUNT voltages in V.
+ * \param[out]       scan TBD.
  */
-volatile float *get_adc_voltages(void);
+enum SensingReturnCode adc_take_scan(struct SensingAdcScan *scan);
 
 /*!
- * \brief            Get a single converted voltage measured at the MCU pin.
- *
- * \param[in]        read The conversion to read.
- *
- * \returns          volt The voltage in V, 0 V if \p read is out of bounds.
+ * \brief            Start a single ADC scan of every enabled channel via DMA.
  */
-volt adc_get_voltage(enum AdcRead read);
+void adc_stop_scan(void);
 
 /*!
- * \brief            Get the multiplexer channel currently selected, i.e. the one
- *                   the next scan will sample.
+ * \brief            Start a single ADC scan of every enabled channel via DMA.
  *
- * \returns          size_t The multiplexer channel index.
+ * \param[in]        channel TBD.
  */
-size_t adc_get_current_ntc_channel(void);
-
-/*!
- * \brief            Get the analog supply voltage measured through VREFINT.
- *
- * \details          The raw counts are scaled with this value instead of a fixed
- *                   3.3 V so that a supply that is off nominal does not skew every
- *                   reading, the NTC ones in particular.
- *
- * \returns          volt VDDA in V.
- */
-volt adc_get_vdda(void);
-
-/*!
- * \brief            Get the MCU junction temperature from the internal sensor.
- *
- * \returns          celsius The die temperature in °C.
- */
-celsius adc_get_mcu_temperature(void);
-
-/*!
- * \defgroup         adc_sense Scaled readings of the analog sense front-ends.
- *
- * \details          Each getter undoes the 10 k / 18 k or 10 k / 1k3 attenuation of
- *                   its sense line (\c DEFINES_SENSE_*_GAIN in defines.h) so it
- *                   returns the voltage present on the rail itself, not the one
- *                   measured on the MCU pin.
- *
- * \note             The two current getters go one step further and also undo the
- *                   transfer function of the Hall sensor behind each line, see the
- *                   \c sense_current and \c sense_i_out groups in defines.h. The
- *                   *_sense_voltage getters expose the sensor output itself, which
- *                   is what you want when checking the zero-current offset on the
- *                   bench.
- *
- *                   \{
- */
-
-volt adc_get_vin(void);                  /*!< Fused input voltage in V. */
-volt adc_get_vin_unfused(void);          /*!< Unfused input voltage in V. */
-volt adc_get_vsup(void);                 /*!< Supply voltage in V. */
-volt adc_get_vout(void);                 /*!< Output voltage in V. */
-volt adc_get_lvms_out(void);             /*!< LVMS output voltage in V. */
-volt adc_get_mcu_5v(void);               /*!< 5 V rail voltage in V. */
-volt adc_get_charger_voltage(void);      /*!< Charger voltage in V. */
-volt adc_get_i_out_sense_voltage(void);  /*!< I_OUT_SENSED, the pack current sensor output, in V. */
-volt adc_get_i_chrg_sense_voltage(void); /*!< I_CHRG, the ACS724 output, in V. */
-ampere adc_get_charger_current(void);    /*!< Charger current in A, positive into the battery. */
-ampere adc_get_output_current(void);     /*!< Pack output current in A, positive out of the pack (see DEFINES_SENSE_I_OUT_DIRECTION). */
-
-/*! \} */
-
-/*!
- * \defgroup         adc_mux Manual control of the NTC multiplexer.
- *
- * \details          adc_routine() normally walks every populated channel on its
- *                   own. For bench work it is useful to freeze it on one channel
- *                   and watch a single NTC; that is what a hold does. It only
- *                   stops the stepping, the scans keep running, so the held
- *                   channel keeps being refreshed.
- *
- * \{
- */
-
-/*!
- * \brief            Pin the multiplexer to one channel and stop the automatic stepping.
- *
- * \param[in]        channel The channel to hold, ignored if >= DEFINES_NTC_MUX_CHANNEL_COUNT.
- */
-void adc_set_mux_hold(size_t channel);
-
-/*!
- * \brief            Resume walking every populated multiplexer channel.
- */
-void adc_clear_mux_hold(void);
-
-/*!
- * \brief            Tell whether the multiplexer is currently held on one channel.
- *
- * \returns          bool True if held, false if cycling.
- */
-bool adc_is_mux_held(void);
-
-/*!
- * \brief            Get the last NTC voltage measured on a multiplexer channel.
- *
- * \param[in]        mux_channel The channel index.
- *
- * \returns          float The NTC divider voltage in V, 0 V if the channel is out of bounds.
- */
-float adc_get_ntc_voltage(size_t mux_channel);
-
-/*! \} */
-
-/*!
- * \defgroup         adc_api_tasks ADC module's tasks.
- * \{
- */
-
-/*!
- * \brief            Run the ADC/multiplexer state machine.
- *
- * \details          Driven periodically. It processes a completed scan
- *                   (temperature and feedback modules), steps the NTC
- *                   multiplexer to the next channel, waits #ADC_MUX_SETTLE_MS
- *                   and starts the next scan. A scan stuck longer than
- *                   #ADC_SCAN_TIMEOUT_MS is aborted and restarted, so a lost DMA
- *                   completion cannot stall the acquisition.
- *
- */
-void adc_routine_task(uint8_t task_id);
-
-void adc_settle_task(uint8_t task_id);
-
-void adc_timeout_task(uint8_t task_id);
-
-/*! \} */
+void adc_select_mux(size_t channel);
 
 /* USER CODE END Prototypes */
 

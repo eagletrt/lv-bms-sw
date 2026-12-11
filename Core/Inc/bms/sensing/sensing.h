@@ -11,6 +11,8 @@
 
 #include <stdint.h>
 
+#include "types.h"
+#include "defines.h"
 #include "watchdogs.h"
 
 constexpr uint32_t sensing_adc_watchdog_timeout_ms = 0U;
@@ -18,7 +20,9 @@ constexpr uint32_t sensing_adc_watchdog_timeout_ms = 0U;
 enum SensingReturnCode {
     SENSING_RC_OK,
     SENSING_RC_NULL_POINTER,
+    SENSING_RC_ADC_BUSY,
     SENSING_RC_NOT_INITIALIZED,
+    SENSING_RC_ERROR,
 };
 
 enum SensingAdcChannel : uint8_t {
@@ -42,11 +46,13 @@ enum SensingAdcChannel : uint8_t {
 };
 
 enum SensingAdcState : uint8_t {
-    SENSING_ADC_STATE_IDLE = 0U,  /*!< */
-    SENSING_ADC_STATE_CONVERTING, /*!< */
-    SENSING_ADC_STATE_CONVERTED   /*!< */
+    SENSING_STATE_IDLE = 0U, /*!< */
+    SENSING_STATE_SCANNING,  /*!< */
+    SENSING_STATE_CONVERTING /*!< */
 };
-                    
+
+struct SensingAdcScan;
+
 /*!
  * \brief           Callback that starts a single scan conversion of an MCU ADC with DMA
  *
@@ -59,12 +65,66 @@ enum SensingAdcState : uint8_t {
  *
  * \returns         True if the conversion was started, false otherwise
  */
-typedef bool (*sensing_adc_start_callback)(void);
+typedef enum SensingReturnCode (*sensing_adc_scan_start_callback)(void);
+typedef enum SensingReturnCode (*sensing_adc_take_scan_callback)(struct SensingAdcScan *scan);
+typedef void (*sensing_adc_scan_stop_callback)(void);
+typedef void (*sensing_adc_select_mux_callback)(size_t channel);
+
+struct SensingAcsSensor {
+    float supply_nominal_v; /*!< Vcc the sensitivity is specified at, in V */
+    float zero_ratio;       /*!< Quiescent output as a fraction of Vcc */
+    float sensitivity_v_a;  /*!< Output swing per ampere at nominal Vcc, in V/A */
+};
+
+struct SensingAdcScan {
+    size_t mux_channel;
+
+    volt mcu_5v_pin;
+    volt vsup_pin;
+    volt vout_feedback_pin;
+    volt output_enable_feedback_pin;
+    volt output_fuse_feedback_pin;
+    volt vin_pin;
+
+    volt mcu_temperature_sensor_pin;
+    volt vdda;
+
+    volt output_current_sense_pin;
+    volt lvms_output_pin;
+    volt ntc_sense_pin;
+    volt vin_unfused_pin;
+    volt charger_current_sense_pin;
+    volt charger_voltage_pin;
+};
+
+struct SensingMeasurements {
+    volt vdda;
+    volt mcu_5v;
+    volt vin;
+    volt vin_unfused;
+    volt vsup;
+    volt vout;
+    volt lvms_out;
+    volt charger_voltage;
+
+    ampere output_current;
+    ampere charger_current;
+
+    celsius mcu_temperature;
+
+    volt ntc_voltage[DEFINES_NTC_MUX_USED_CHANNEL_COUNT];
+    bool ntc_valid[DEFINES_NTC_MUX_USED_CHANNEL_COUNT];
+};
 
 struct SensingHandler {
-    sensing_adc_start_callback start;
-    enum SensingAdcState adc_state;
+    sensing_adc_scan_start_callback scan_start;
+    sensing_adc_take_scan_callback take_scan;
+    sensing_adc_scan_stop_callback scan_stop;
+    sensing_adc_select_mux_callback select_mux;
+
+    enum SensingAdcState state;
     struct Watchdog adc_watchdog;
+    struct SensingMeasurements measurements;
     bool is_initialized;
     bool watchdog_started;
 };
