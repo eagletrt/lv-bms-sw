@@ -120,7 +120,7 @@ void test_send_state_encodes_status(void) {
     identity_api_send_state(CAN_PRIMARY_LVACFSM_STATUS_INIT);
     prv_flush_primary();
 
-    union CanPrimaryMessages msg = { 0 };
+    union CanPrimaryMessage msg = { 0 };
     EAGLETRT_API_UNUSED(can_primary_api_deserialize_from_id(CAN_PRIMARY_MESSAGE_FRAME_ID_LVACFSM, test_captured_frames[0].data, &msg));
 
     TEST_ASSERT_EQUAL_UINT8_MESSAGE(CAN_PRIMARY_LVACFSM_STATUS_INIT, msg.lvacfsm.status, "The status must be encoded into the LVACFSM frame.");
@@ -201,7 +201,7 @@ void test_periodically_send_version_encodes_firmware_version(void) {
     identity_api_periodically_send_version(can_primary_cycle_time_lvacversion);
     prv_flush_primary();
 
-    union CanPrimaryMessages msg = { 0 };
+    union CanPrimaryMessage msg = { 0 };
     EAGLETRT_API_UNUSED(can_primary_api_deserialize_from_id(CAN_PRIMARY_MESSAGE_FRAME_ID_LVACVERSION, test_captured_frames[0].data, &msg));
 
     TEST_ASSERT_EQUAL_UINT16_MESSAGE(IDENTITY_VERSION_MAJOR, msg.lvacversion.major, "The firmware major version must be encoded.");
@@ -247,7 +247,7 @@ void test_periodically_send_libcan_version_encodes_libcan_version(void) {
     identity_api_periodically_send_libcan_version(can_primary_cycle_time_lvaclibcanversion);
     prv_flush_primary();
 
-    union CanPrimaryMessages msg = { 0 };
+    union CanPrimaryMessage msg = { 0 };
     EAGLETRT_API_UNUSED(can_primary_api_deserialize_from_id(CAN_PRIMARY_MESSAGE_FRAME_ID_LVACLIBCANVERSION, test_captured_frames[0].data, &msg));
 
     TEST_ASSERT_EQUAL_UINT16_MESSAGE(can_version_major, msg.lvaclibcanversion.major, "The libcan major version must be encoded.");

@@ -286,7 +286,7 @@ void check_periodically_send_temperatures_encodes_mux_group_0(void) {
     temperature_api_periodically_send_temperatures(can_primary_cycle_time_lvactemperature);
     prv_flush_primary();
 
-    union CanPrimaryMessages msg = { 0 };
+    union CanPrimaryMessage msg = { 0 };
     EAGLETRT_API_UNUSED(can_primary_api_deserialize_from_id(CAN_PRIMARY_MESSAGE_FRAME_ID_LVACTEMPERATURE, test_captured_frames[0].data, &msg));
 
     TEST_ASSERT_EQUAL_UINT8_MESSAGE(0U, msg.lvactemperature.group, "Mux group must be 0 for the first frame.");
@@ -309,7 +309,7 @@ void check_periodically_send_temperatures_encodes_mux_group_1(void) {
     temperature_api_periodically_send_temperatures(can_primary_cycle_time_lvactemperature * 2U);
     prv_flush_primary();
 
-    union CanPrimaryMessages msg = { 0 };
+    union CanPrimaryMessage msg = { 0 };
     EAGLETRT_API_UNUSED(can_primary_api_deserialize_from_id(CAN_PRIMARY_MESSAGE_FRAME_ID_LVACTEMPERATURE, test_captured_frames[2].data, &msg));
 
     TEST_ASSERT_EQUAL_UINT8_MESSAGE(1U, msg.lvactemperature.group, "Mux group must be 1 for the second call.");
@@ -332,7 +332,7 @@ void check_periodically_send_temperatures_encodes_mux_group_2(void) {
         prv_flush_primary();
     }
 
-    union CanPrimaryMessages msg = { 0 };
+    union CanPrimaryMessage msg = { 0 };
     EAGLETRT_API_UNUSED(can_primary_api_deserialize_from_id(CAN_PRIMARY_MESSAGE_FRAME_ID_LVACTEMPERATURE, test_captured_frames[4].data, &msg));
 
     TEST_ASSERT_EQUAL_UINT8_MESSAGE(2U, msg.lvactemperature.group, "Mux group must be 2 for the third call.");
@@ -346,7 +346,7 @@ void check_periodically_send_temperatures_wraps_back_to_mux_group_0(void) {
         prv_flush_primary();
     }
 
-    union CanPrimaryMessages msg = { 0 };
+    union CanPrimaryMessage msg = { 0 };
     EAGLETRT_API_UNUSED(can_primary_api_deserialize_from_id(CAN_PRIMARY_MESSAGE_FRAME_ID_LVACTEMPERATURE, test_captured_frames[6].data, &msg));
 
     TEST_ASSERT_EQUAL_UINT8_MESSAGE(0U, msg.lvactemperature.group, "The fourth call must start over from group 0.");
@@ -361,7 +361,7 @@ void check_periodically_send_temperatures_encodes_info(void) {
     temperature_api_periodically_send_temperatures(can_primary_cycle_time_lvactemperature);
     prv_flush_primary();
 
-    union CanPrimaryMessages msg = { 0 };
+    union CanPrimaryMessage msg = { 0 };
     EAGLETRT_API_UNUSED(can_primary_api_deserialize_from_id(CAN_PRIMARY_MESSAGE_FRAME_ID_LVACTEMPERATUREINFO, test_captured_frames[1].data, &msg));
 
     TEST_ASSERT_EQUAL_FLOAT_MESSAGE(10.F, msg.lvactemperatureinfo.min, "Min temperature must be encoded.");

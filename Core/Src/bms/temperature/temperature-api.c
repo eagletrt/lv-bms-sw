@@ -180,7 +180,7 @@ enum TemperatureReturnCode temperature_api_periodically_send_temperatures(uint32
     celsius temperatures[DEFINES_CELLS_NTC_COUNT];
     temperature_api_dump_temperatures(temperatures, 0U, DEFINES_CELLS_NTC_COUNT);
 
-    union CanPrimaryMessages message;
+    union CanPrimaryMessage message;
 
     /*! Three groups carry the twelve NTCs (5 + 5 + 2): walk through all of them,
         otherwise the last two channels would never reach the bus. */
@@ -188,7 +188,7 @@ enum TemperatureReturnCode temperature_api_periodically_send_temperatures(uint32
     const uint8_t group = temperature_handler.current_group;
     temperature_handler.current_group = (uint8_t)((group + 1U) % group_count);
 
-    message = (union CanPrimaryMessages){ 0 };
+    message = (union CanPrimaryMessage){ 0 };
 
     message.lvactemperature.group = group;
 
@@ -231,7 +231,7 @@ enum TemperatureReturnCode temperature_api_periodically_send_temperatures(uint32
     }
 
     /*! Send LvacTemperatureInfo summary frame (min, max, average). */
-    message = (union CanPrimaryMessages){
+    message = (union CanPrimaryMessage){
         .lvactemperatureinfo = {
             .min = temperature_api_get_min(),
             .max = temperature_api_get_max(),

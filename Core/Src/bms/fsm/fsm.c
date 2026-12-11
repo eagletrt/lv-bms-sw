@@ -66,7 +66,7 @@ EAGLETRT_STATIC void prv_fsm_drive_master_relay(bool closed) {
     }
 }
 
-EAGLETRT_STATIC void prv_periodically_send(enum CanPrimaryLvacfsmStatus status, uint32_t tick) {
+EAGLETRT_STATIC void prv_periodically_send(enum CanPrimaryLvacStatus status, uint32_t tick) {
     identity_api_periodically_send_state(status, tick);
     identity_api_periodically_send_version(tick);
     identity_api_periodically_send_libcan_version(tick);
@@ -456,7 +456,7 @@ state_t do_init(state_data_t *data) {
         next_state = STATE_FATAL;
     }
 
-    identity_api_send_state(CAN_PRIMARY_LVACFSM_STATUS_INIT);
+    identity_api_send_state(CAN_PRIMARY_LVAC_STATUS_INIT);
     bms_monitor_fsm_state = bms_monitor_fsm_run_state(BMS_MONITOR_FSM_STATE_INIT, nullptr);
     logger_api_log(LOGGER_LEVEL_INFO, "[FSM] monitor fsm primed, state=%d", (int)bms_monitor_fsm_state);
 
@@ -497,7 +497,7 @@ state_t do_idle(state_data_t *data) {
     /* Hold the output closed only while the pack keeps checking out. */
     prv_fsm_supervise_master_relay(current_tick);
 
-    prv_periodically_send(CAN_PRIMARY_LVACFSM_STATUS_IDLE, current_tick);
+    prv_periodically_send(CAN_PRIMARY_LVAC_STATUS_IDLE, current_tick);
 
     can_communication_api_process_tx(CAN_COMMUNICATION_NETWORK_PRIMARY);
 
@@ -606,7 +606,7 @@ state_t do_balancing(state_data_t *data) {
     /* Hold the output closed only while the pack keeps checking out. */
     prv_fsm_supervise_master_relay(current_tick);
 
-    prv_periodically_send(CAN_PRIMARY_LVACFSM_STATUS_IDLE, current_tick);
+    prv_periodically_send(CAN_PRIMARY_LVAC_STATUS_IDLE, current_tick);
 
     can_communication_api_process_tx(CAN_COMMUNICATION_NETWORK_PRIMARY);
 
