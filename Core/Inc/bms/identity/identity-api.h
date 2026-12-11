@@ -25,7 +25,7 @@ enum IdentityReturnCode identity_api_init(void);
  *
  * \retval IDENTITY_RC_OK if the state was sent successfully
  */
-enum IdentityReturnCode identity_api_send_state(enum CanPrimaryLvacfsmStatus status);
+enum IdentityReturnCode identity_api_send_state(enum CanPrimaryLvacStatus status);
 
 /*!
  * \brief Periodically send information about the board state
@@ -35,7 +35,8 @@ enum IdentityReturnCode identity_api_send_state(enum CanPrimaryLvacfsmStatus sta
  *
  * \retval IDENTITY_RC_OK if the state was sent successfully
  */
-enum IdentityReturnCode identity_api_periodically_send_state(enum CanPrimaryLvacfsmStatus status, uint32_t tick);
+enum IdentityReturnCode identity_api_periodically_send_state(enum
+                CanPrimaryLvacStatus status, uint32_t tick);
 
 /*!
  * \brief Periodically send the version of the board firmware and information related to it

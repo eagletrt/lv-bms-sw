@@ -41,7 +41,7 @@ void tearDown(void) {
 }
 
 static struct CanCommunicationFrame prv_make_balancing_set_frame(bool start, volt threshold) {
-    union CanPrimaryMessages message = { 0 };
+    union CanPrimaryMessage message = { 0 };
     message.raspberrylvacbalancingset.start = start ? 1U : 0U;
     message.raspberrylvacbalancingset.threshold = threshold;
 

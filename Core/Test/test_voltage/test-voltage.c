@@ -274,7 +274,7 @@ void check_periodically_send_cell_voltages_encodes_payload(void) {
     voltage_api_periodically_send_cell_voltages(can_primary_cycle_time_lvaccellvoltage);
     prv_flush_primary();
 
-    union CanPrimaryMessages msg = { 0 };
+    union CanPrimaryMessage msg = { 0 };
     EAGLETRT_API_UNUSED(can_primary_api_deserialize_from_id(CAN_PRIMARY_MESSAGE_FRAME_ID_LVACCELLVOLTAGE, test_captured_frames[0].data, &msg));
 
     TEST_ASSERT_EQUAL_FLOAT_MESSAGE(3.1F, msg.lvaccellvoltage.voltage1, "voltage1 must match cell 0.");
@@ -336,7 +336,7 @@ void check_periodically_send_voltage_information_encodes_payload(void) {
     voltage_api_periodically_send_voltage_information(can_primary_cycle_time_lvacvoltageinfo);
     prv_flush_primary();
 
-    union CanPrimaryMessages msg = { 0 };
+    union CanPrimaryMessage msg = { 0 };
     EAGLETRT_API_UNUSED(can_primary_api_deserialize_from_id(CAN_PRIMARY_MESSAGE_FRAME_ID_LVACVOLTAGEINFO, test_captured_frames[0].data, &msg));
 
     TEST_ASSERT_EQUAL_FLOAT_MESSAGE(20.1F, msg.lvacvoltageinfo.total, "Total voltage must be the sum of all cells.");

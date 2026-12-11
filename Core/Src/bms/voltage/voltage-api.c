@@ -112,7 +112,7 @@ enum VoltageReturnCode voltage_api_periodically_send_cell_voltages(uint32_t tick
     volt cells[DEFINES_CELLS_SERIES_COUNT];
     voltage_api_dump_voltages(cells, 0U, DEFINES_CELLS_SERIES_COUNT);
 
-    union CanPrimaryMessages message = {
+    union CanPrimaryMessage message = {
         .lvaccellvoltage = {
             .voltage1 = cells[0],
             .voltage2 = cells[1],
@@ -141,7 +141,7 @@ enum VoltageReturnCode voltage_api_periodically_send_voltage_information(uint32_
     }
     voltage_handler.last_tick_voltage_information_ms = tick_ms;
 
-    union CanPrimaryMessages message = {
+    union CanPrimaryMessage message = {
         .lvacvoltageinfo = {
             .total = voltage_api_get_sum(),
             .min = voltage_api_get_min(),
