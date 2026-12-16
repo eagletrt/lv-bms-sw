@@ -32,7 +32,7 @@ extern "C" {
 
 #include <stdbool.h>
 
-#include "types.h"
+#include "sensing.h"
 
 /* USER CODE END Includes */
 
@@ -43,6 +43,11 @@ extern "C" {
 
 /*! Voltage reported to the feedback module for a digital pin read as low in V. */
 #define GPIO_FEEDBACK_LOGIC_LOW_V (0.F)
+
+struct GpioPin {
+    GPIO_TypeDef *port;
+    uint16_t pin;
+};
 
 /* USER CODE END Private defines */
 
@@ -68,6 +73,15 @@ void gpio_set_master_relay(bool closed);
  * \returns          bool True if the coil is being driven.
  */
 bool gpio_is_master_relay_closed(void);
+
+/*!
+ * \brief            Read one of the digital inputs sampled by the sensing module.
+ *
+ * \param[in]        gpio The input to read.
+ *
+ * \returns          bool True if the pin is high, false if low.
+ */
+bool gpio_read_sensing(enum SensingGpio gpio);
 
 /*!
  * \defgroup         gpio_tasks GPIO module's tasks.

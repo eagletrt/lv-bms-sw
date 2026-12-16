@@ -26,6 +26,15 @@
 
 #include "feedback-api.h"
 #include "fsm.h"
+#include "sensing.h"
+
+EAGLETRT_STATIC const struct GpioPin gpio_sensing_pins[SENSING_GPIO_COUNT] = {
+    [SENSING_GPIO_SUPPLY_EN_FB] = { SUPPLY_EN_FB_MCU_GPIO_Port, SUPPLY_EN_FB_MCU_Pin },
+    [SENSING_GPIO_SUPPLY_DELAY_FB] = { SUPPLY_DELAY_FB_GPIO_Port, SUPPLY_DELAY_FB_Pin },
+    [SENSING_GPIO_CHRG_STATUS_FB] = { CHRG_STATUS_FB_GPIO_Port, CHRG_STATUS_FB_Pin },
+    [SENSING_GPIO_CHRG_VIN_VALID_FB] = { CHRG_VIN_VALID_FB_GPIO_Port, CHRG_VIN_VALID_FB_Pin },
+    [SENSING_GPIO_OUTPUT_DELAY_FB] = { OUTPUT_DELAY_FB_GPIO_Port, OUTPUT_DELAY_FB_Pin },
+};
 
 /*!
  * \brief            Translate a pin level into the analog level the feedback
@@ -133,6 +142,13 @@ void gpio_set_master_relay(bool closed) {
 
 bool gpio_is_master_relay_closed(void) {
     return HAL_GPIO_ReadPin(OUTPUT_EN_GPIO_Port, OUTPUT_EN_Pin) == GPIO_PIN_SET;
+}
+
+bool gpio_read_sensing(enum SensingGpio gpio) {
+    if (gpio >= SENSING_GPIO_COUNT) {
+        return false;
+    }
+    return HAL_GPIO_ReadPin(gpio_sensing_pins[gpio].port, gpio_sensing_pins[gpio].pin) == GPIO_PIN_SET;
 }
 
 /*!
