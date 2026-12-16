@@ -9,7 +9,6 @@
 #ifndef CURRENT_H
 #define CURRENT_H
 
-#include "defines.h"
 #include "types.h"
 
 /*!
@@ -25,7 +24,8 @@ enum CurrentReturnCode {
  * \brief            Current module handler structure.
  */
 struct CurrentHandler {
-    ampere cell_out_current; /*!< The output current from cells in A */
+    ampere output_current;  /*!< The output current in A */
+    ampere charger_current; /*!< The charger current in A */
 };
 
 #endif /*! CURRENT_H */

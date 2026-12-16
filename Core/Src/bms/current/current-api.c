@@ -23,18 +23,28 @@ enum CurrentReturnCode current_api_init(void) {
     return CURRENT_RC_OK;
 }
 
-enum CurrentReturnCode current_api_set_cells_output_current(ampere current) {
-    current_handler.cell_out_current = current;
+enum CurrentReturnCode current_api_set_output_current(ampere current) {
+    current_handler.output_current = current;
 
     return CURRENT_RC_OK;
 }
 
-ampere current_api_get_cells_output_current(void) {
-    return current_handler.cell_out_current;
+enum CurrentReturnCode current_api_set_charger_current(ampere current) {
+    current_handler.charger_current = current;
+
+    return CURRENT_RC_OK;
+}
+
+ampere current_api_get_output_current(void) {
+    return current_handler.output_current;
+}
+
+ampere current_api_get_charger_current(void) {
+    return current_handler.charger_current;
 }
 
 kilowatt current_api_get_power() {
-    return voltage_api_get_sum() * current_handler.cell_out_current;
+    return voltage_api_get_sum() * current_handler.output_current;
 }
 
 #endif /*! CONFIG_CURRENT_MODULE_ENABLE */
