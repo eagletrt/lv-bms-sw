@@ -12,7 +12,6 @@
 #include <stdint.h>
 
 #include "types.h"
-#include "defines.h"
 #include "watchdogs.h"
 
 constexpr uint32_t sensing_adc_watchdog_timeout_ms = 0U;
@@ -25,8 +24,11 @@ enum SensingReturnCode {
     SENSING_RC_ERROR,
 };
 
+/*!
+ * \brief            Index of every sample inside the ADC DMA buffer.
+ */
 enum SensingAdcChannel : uint8_t {
-    SENSING_ADC_CHANNEL_MCU_5V_SENSE = 0U, /*!< CH0  - PA0  - 5 V rail sense */
+    SENSING_ADC_CHANNEL_MCU_5V_SENSE,      /*!< CH0  - PA0  - 5 V rail sense */
     SENSING_ADC_CHANNEL_VSUP_SENSE,        /*!< CH1  - PA1  - supply voltage sense */
     SENSING_ADC_CHANNEL_VOUT_FB,           /*!< CH2  - PA2  - output voltage feedback */
     SENSING_ADC_CHANNEL_OUTPUT_EN_FB,      /*!< CH6  - PA6  - relay coil feedback */
@@ -45,30 +47,35 @@ enum SensingAdcChannel : uint8_t {
     SENSING_ADC_CHANNEL_COUNT              /*!< The number of conversions in a single scan */
 };
 
-enum SensingAdcState : uint8_t {
-    SENSING_STATE_IDLE = 0U, /*!< */
-    SENSING_STATE_SCANNING,  /*!< */
-    SENSING_STATE_CONVERTING /*!< */
+enum SensingGpio : uint8_t {
+    SENSING_GPIO_SUPPLY_EN_FB,
+    SENSING_GPIO_SUPPLY_DELAY_FB,
+    SENSING_GPIO_CHRG_STATUS_FB,
+    SENSING_GPIO_CHRG_VIN_VALID_FB,
+    SENSING_GPIO_OUTPUT_DELAY_FB,
+    SENSING_GPIO_COUNT
 };
 
-struct SensingAdcScan;
+enum SensingSource : uint8_t {
+    SENSING_SOURCE_ADC,
+    SENSING_SOURCE_GPIO
+};
 
-/*!
- * \brief           Callback that starts a single scan conversion of an MCU ADC with DMA
- *
- * \details         When the scan is complete \ref sensing_api_adc_conversion_complete
- *                  must be called (e.g. from HAL_ADC_ConvCpltCallback)
- *
- * \param[in]       adc The ADC to start
- * \param[in]       buffer The buffer where the DMA has to store the samples (16 bit each)
- * \param[in]       count The number of samples to convert
- *
- * \returns         True if the conversion was started, false otherwise
- */
-typedef enum SensingReturnCode (*sensing_adc_scan_start_callback)(void);
-typedef enum SensingReturnCode (*sensing_adc_take_scan_callback)(struct SensingAdcScan *scan);
+struct SensingFeedbackSource {
+    enum SensingSource source;
+    uint8_t index;
+};
+
+enum SensingAdcState : uint8_t {
+    SENSING_STATE_IDLE = 0U,
+    SENSING_STATE_SCANNING,
+    SENSING_STATE_CONVERTING
+};
+
+typedef enum SensingReturnCode (*sensing_adc_scan_start_callback)(raw_volt *buffer, size_t size);
 typedef void (*sensing_adc_scan_stop_callback)(void);
 typedef void (*sensing_adc_select_mux_callback)(size_t channel);
+typedef bool (*sensing_gpio_read_callback)(enum SensingGpio gpio);
 
 struct SensingAcsSensor {
     float supply_nominal_v; /*!< Vcc the sensitivity is specified at, in V */
@@ -76,57 +83,22 @@ struct SensingAcsSensor {
     float sensitivity_v_a;  /*!< Output swing per ampere at nominal Vcc, in V/A */
 };
 
-struct SensingAdcScan {
-    size_t mux_channel;
-
-    volt mcu_5v_pin;
-    volt vsup_pin;
-    volt vout_feedback_pin;
-    volt output_enable_feedback_pin;
-    volt output_fuse_feedback_pin;
-    volt vin_pin;
-
-    volt mcu_temperature_sensor_pin;
-    volt vdda;
-
-    volt output_current_sense_pin;
-    volt lvms_output_pin;
-    volt ntc_sense_pin;
-    volt vin_unfused_pin;
-    volt charger_current_sense_pin;
-    volt charger_voltage_pin;
-};
-
-struct SensingMeasurements {
-    volt vdda;
-    volt mcu_5v;
-    volt vin;
-    volt vin_unfused;
-    volt vsup;
-    volt vout;
-    volt lvms_out;
-    volt charger_voltage;
-
-    ampere output_current;
-    ampere charger_current;
-
-    celsius mcu_temperature;
-
-    volt ntc_voltage[DEFINES_NTC_MUX_USED_CHANNEL_COUNT];
-    bool ntc_valid[DEFINES_NTC_MUX_USED_CHANNEL_COUNT];
-};
-
 struct SensingHandler {
     sensing_adc_scan_start_callback scan_start;
-    sensing_adc_take_scan_callback take_scan;
     sensing_adc_scan_stop_callback scan_stop;
     sensing_adc_select_mux_callback select_mux;
+    sensing_gpio_read_callback read_gpio;
 
     enum SensingAdcState state;
     struct Watchdog adc_watchdog;
-    struct SensingMeasurements measurements;
+    raw_volt adc_samples[SENSING_ADC_CHANNEL_COUNT];
+
+    uint16_t vrefint_cal;
+    volt vdda;
+    size_t mux_channel;
+
     bool is_initialized;
-    bool watchdog_started;
+    bool is_watchdog_started;
 };
 
 #endif /*! SENSING_H */
